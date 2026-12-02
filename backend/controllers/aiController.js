@@ -2,7 +2,7 @@ import Habit from "../models/Habit.js";
 import HabitLog from "../models/HabitLog.js";
 import AiInsight from "../models/AiInsight.js";
 import { chatCompletion, SYSTEM_PROMPTS } from "../utils/aiService.js";
-import { lastNDays, calcStreak, todayKey } from "../utils/dateHelpers.js;";
+import { lastNDays, calcStreak, todayKey } from "../utils/dateHelpers.js";
 
 const buildWeeklyContext = async (userId) => {
   const habits = await Habit.find({ userId, isArchived: false });
@@ -25,7 +25,7 @@ const buildWeeklyContext = async (userId) => {
     };
   });
 
-  return (days, perHabit);
+  return {days, perHabit};
 };
 
 export const weeklyReport = async (req, res) => {
@@ -106,7 +106,7 @@ export const suggestHabits = async (req, res) => {
       userId: req.user._id,
       type: "suggestion",
       content: JSON.stringify(suggestions),
-      meta: { goal, productiveTime, struggles },
+      meta: { goals, productiveTime, struggles },
     });
     res.json({ suggestions });
   } catch (err) {
@@ -158,7 +158,7 @@ export const chatAnalysis = async (req, res) => {
       isArchived: false,
     });
     const days = lastNDays(30);
-    const logs = HabitLog.find({
+    const logs = await HabitLog.find({
       userId: req.user._id,
       completedDate: { $gte: days[0], $lte: days[days.length - 1] },
     });

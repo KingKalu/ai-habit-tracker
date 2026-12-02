@@ -11,7 +11,7 @@ const aiInsightSchema = new mongoose.Schema(
     
     type: {
       type: String,
-      enum: ["habit", "log"],
+      enum: ["weekly", "suggestion", "recovery", "chat", "morning"],
       required: true,
     },
     content: {
